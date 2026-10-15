@@ -1,63 +1,35 @@
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const isFavoritesPage = document.body.dataset.page === "favorites";
-
-    document.querySelectorAll(".project-fav-icon").forEach(button => {
-      button.addEventListener("click", async (e) => {
-        e.preventDefault();
-
-        const projectId = button.dataset.projectId;
-        const isFav = button.dataset.fav === "true";
-        const response = await fetch(`/projects/${projectId}/toggle-favorite/`, {
+document.addEventListener("DOMContentLoaded", () => {
+  const isFavoritesPage = document.body.dataset.page === "favorites";
+  document.querySelectorAll(".project-fav-icon").forEach(button => {
+    button.addEventListener("click", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(`/projects/${button.dataset.projectId}/toggle-favorite/`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": getCookie("csrftoken")
-          },
-          body: JSON.stringify({})
+          headers: {"X-CSRFToken": window.getCookie("csrftoken")}
         });
-
-        if (response.ok) {
-          if (isFavoritesPage && isFav) {
-            const card = button.closest(".project-card");
-            card.remove();
-
-            if (document.querySelectorAll(".project-card").length === 0) {
-              const emptyBlock = document.querySelector("#empty-favorite-template");
-              if (emptyBlock) {
-                emptyBlock.style.display = "block";
-              }
-            }
-          } else {
-            if (isFav) {
-              button.classList.remove("favorite");
-              button.classList.add("not-favorite");
-              button.dataset.fav = "false";
-            } else {
-              button.classList.remove("not-favorite");
-              button.classList.add("favorite");
-              button.dataset.fav = "true";
-            }
+        if (!response.ok) throw new Error("Не удалось обновить избранное");
+        const data = await response.json();
+        if (isFavoritesPage && !data.favorited) {
+          button.closest(".project-card").remove();
+          if (!document.querySelector(".projects-grid .project-card")) {
+            window.location.reload();
           }
         } else {
-          alert("Ошибка при обновлении избранного");
+          button.classList.toggle("favorite", data.favorited);
+          button.classList.toggle("not-favorite", !data.favorited);
+          button.dataset.fav = String(data.favorited);
+          button.title = data.favorited ? "Удалить из избранного" : "Добавить в избранное";
         }
-      });
+      } catch (error) {
+        window.toast("Ошибка при обновлении избранного", {type: "error"});
+      } finally {
+        button.disabled = false;
+      }
     });
   });
-
-  function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== "") {
-      const cookies = document.cookie.split(";");
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i].trim();
-        if (cookie.substring(0, name.length + 1) === name + "=") {
-          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-          break;
-        }
-      }
-    }
-    return cookieValue;
-  }
+});
 </script>

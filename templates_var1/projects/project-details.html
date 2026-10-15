@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{% static 'css/project_details.css' %}">
 {% endblock %}
 
-{% with page_id="project" %}
+{% block page_id %}project{% endblock %}
 {% block content %}
 <div class="project-container">
     <div class="project-card">
@@ -50,12 +50,12 @@
                 {% endif %}
         </div>
         <div class="project-actions">
-            {% if user.is_authenticated %}
+            {% if request.user.is_authenticated %}
             <button
-                    class="black-button project-fav-icon {% if project in user.favorites.all %}favorite{% else %}not-favorite{% endif %}"
+                    class="black-button project-fav-icon {% if project.is_favorite %}favorite{% else %}not-favorite{% endif %}"
                     data-project-id="{{ project.id }}"
-                    data-fav="{% if project in user.favorites.all %}true{% else %}false{% endif %}"
-                    title="Добавить в избранное"
+                    data-fav="{% if project.is_favorite %}true{% else %}false{% endif %}"
+                    title="{% if project.is_favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}"
             >
                 {% include 'includes/svg/heart.html' %}
             </button>
@@ -65,7 +65,7 @@
                data-url="/projects/{{ project.id }}">
                 {% include 'includes/svg/share.html' %}
             </a>
-            {% if user.id == project.owner.id %}
+            {% if request.user.id == project.owner.id %}
                 <a href="/projects/{{ project.id }}/edit" class="black-button">
                     {% include 'includes/svg/pen.html' %}
                     Редактировать
@@ -76,7 +76,7 @@
                     </button>
                 {% endif %}
             {% else %}
-                {% if user.is_authenticated %}
+                {% if request.user.is_authenticated %}
                     <button id="participate-btn" class="black-button"
                             data-project="{{ project.id }}"
                             data-user-id="{{ request.user.id }}"
@@ -122,4 +122,3 @@
     {% include 'includes/project-fav-toggle.js' %}
 </div>
 {% endblock %}
-{% endwith %}

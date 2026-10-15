@@ -11,6 +11,11 @@ document.addEventListener("click", function (e) {
     ? window.location.origin + btn.dataset.url
     : window.location.href;
 
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    window.prompt("Скопируйте ссылку:", url);
+    return;
+  }
+
   navigator.clipboard
     .writeText(url)
     .then(() => {

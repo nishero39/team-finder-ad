@@ -5,21 +5,21 @@
         <div class="project-card-header">
             <div class="project-owner-grid">
                 {% if project.owner.avatar %}
-                    <img src="{{ project.owner.avatar.url }}" alt="Аватар" class="avatar">
+                    <a href="/users/{{ project.owner.id }}/"><img src="{{ project.owner.avatar.url }}" alt="Аватар" class="avatar"></a>
                 {% else %}
-                    <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="avatar">
+                    <a href="/users/{{ project.owner.id }}/"><img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="avatar"></a>
                 {% endif %}
                 <div class="project-owner">
                     <a href="/users/{{ project.owner.id }}">{{ project.owner.name }} {{ project.owner.surname }}</a>
                     <small class="project-date">{{ project.created_at|date:"d.m.Y" }}</small>
                 </div>
             </div>
-            {% if user.is_authenticated %}
+            {% if request.user.is_authenticated %}
             <button
-                    class="project-fav-icon {% if project in user.favorites.all %}favorite{% else %}not-favorite{% endif %}"
+                    class="project-fav-icon {% if project.is_favorite %}favorite{% else %}not-favorite{% endif %}"
                     data-project-id="{{ project.id }}"
-                    data-fav="{% if project in user.favorites.all %}true{% else %}false{% endif %}"
-                    title="Добавить в избранное"
+                    data-fav="{% if project.is_favorite %}true{% else %}false{% endif %}"
+                    title="{% if project.is_favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}"
             >
                 {% include 'includes/svg/heart.html' %}
             </button>
