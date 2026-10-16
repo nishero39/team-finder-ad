@@ -4,6 +4,12 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from team_finder.constants import (
+    PHONE_NATIONAL_LENGTH,
+    USER_ABOUT_MAX_LENGTH,
+    USER_NAME_MAX_LENGTH,
+    USER_PHONE_MAX_LENGTH,
+)
 from team_finder.validators import validate_github_url
 
 from .avatars import generate_avatar
@@ -12,12 +18,12 @@ from .managers import UserManager
 
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("Email", unique=True)
-    name = models.CharField("Имя", max_length=124)
-    surname = models.CharField("Фамилия", max_length=124)
+    name = models.CharField("Имя", max_length=USER_NAME_MAX_LENGTH)
+    surname = models.CharField("Фамилия", max_length=USER_NAME_MAX_LENGTH)
     avatar = models.ImageField("Аватар", upload_to="avatars/")
     phone = models.CharField(
         "Телефон",
-        max_length=12,
+        max_length=USER_PHONE_MAX_LENGTH,
         null=True,
         unique=True,
         validators=[
@@ -28,7 +34,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         ],
     )
     github_url = models.URLField("Ссылка на GitHub", blank=True, validators=[validate_github_url])
-    about = models.TextField("О себе", max_length=256, blank=True)
+    about = models.TextField("О себе", max_length=USER_ABOUT_MAX_LENGTH, blank=True)
     is_active = models.BooleanField("Активен", default=True)
     is_staff = models.BooleanField("Доступ в админ-панель", default=False)
     date_joined = models.DateTimeField("Дата регистрации", default=timezone.now)
@@ -66,7 +72,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         if not value:
             return None
         value = value.strip()
-        if value.startswith("8") and len(value) == 11:
+        if value.startswith("8") and len(value) == PHONE_NATIONAL_LENGTH:
             return "+7" + value[1:]
         return value
 

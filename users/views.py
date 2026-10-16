@@ -13,8 +13,8 @@ from .models import User
 
 @require_http_methods(["GET", "POST"])
 def register(request):
-    form = RegistrationForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
+    form = RegistrationForm(request.POST or None)
+    if form.is_valid():
         form.save()
         return redirect("users:login")
     return render(request, "users/register.html", {"form": form})
@@ -22,8 +22,8 @@ def register(request):
 
 @require_http_methods(["GET", "POST"])
 def sign_in(request):
-    form = LoginForm(request, request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
+    form = LoginForm(request, request.POST or None)
+    if form.is_valid():
         login(request, form.user)
         return redirect("projects:list")
     return render(request, "users/login.html", {"form": form})
@@ -57,8 +57,10 @@ def participants(request):
 
 @ensure_csrf_cookie
 @require_safe
-def detail(request, pk):
-    user = get_object_or_404(User.objects.prefetch_related("owned_projects__participants"), pk=pk)
+def detail(request, user_id):
+    user = get_object_or_404(
+        User.objects.prefetch_related("owned_projects__participants"), pk=user_id
+    )
     return render(request, "users/user-details.html", {"user": user})
 
 
@@ -66,22 +68,22 @@ def detail(request, pk):
 @require_http_methods(["GET", "POST"])
 def edit_profile(request):
     form = ProfileForm(
-        request.POST if request.method == "POST" else None,
-        request.FILES if request.method == "POST" else None,
+        request.POST or None,
+        request.FILES or None,
         instance=request.user,
     )
-    if request.method == "POST" and form.is_valid():
+    if form.is_valid():
         form.save()
-        return redirect("users:detail", pk=request.user.pk)
+        return redirect("users:detail", user_id=request.user.pk)
     return render(request, "users/edit_profile.html", {"form": form})
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def change_password(request):
-    form = PasswordChangeForm(request.user, request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
+    form = PasswordChangeForm(request.user, request.POST or None)
+    if form.is_valid():
         user = form.save()
         update_session_auth_hash(request, user)
-        return redirect("users:detail", pk=user.pk)
+        return redirect("users:detail", user_id=user.pk)
     return render(request, "users/change_password.html", {"form": form})
